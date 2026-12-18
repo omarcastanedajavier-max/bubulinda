@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bubu AR</title>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+    }
+    model-viewer {
+      width: 100vw;
+      height: 100vh;
+    }
+    #ar-button {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 24px;
+      border-radius: 30px;
+      border: none;
+      background: #ffffff;
+      color: #111111;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+    }
+    #estado-ar {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 8px 14px;
+      border-radius: 16px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 13px;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="estado-ar"></div>
+
+  <model-viewer
+    id="bubu-viewer"
+    src="bubulina.glb"
+    ar
+    ar-modes="webxr scene-viewer quick-look"
+    ar-scale="auto"
+    camera-controls
+    autoplay
+    touch-action="pan-y"
+    tone-mapping="neutral"
+    shadow-intensity="1">
+    <button slot="ar-button" id="ar-button">
+      Abrir cámara (AR)
+    </button>
+  </model-viewer>
+
+  <script>
+    const viewer = document.getElementById('bubu-viewer');
+    const estado = document.getElementById('estado-ar');
+
+    viewer.addEventListener('load', () => {
+      if (viewer.canActivateAR) {
+        // Intenta abrir AR automáticamente si el navegador lo permite
+        try {
+          viewer.activateAR();
+        } catch (e) {
+          // iOS y Android suelen exigir un toque del usuario para abrir la cámara
+          estado.textContent = 'Toca "Abrir cámara (AR)" para verlo en tu espacio';
+          estado.style.display = 'block';
+        }
+      } else {
+        // Si se abre en PC o en un celular sin soporte AR
+        estado.textContent = 'Vista 3D (abre este enlace en un celular compatible para usar AR)';
+        estado.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
